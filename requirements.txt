@@ -1,0 +1,24 @@
+# Core runtime
+numpy>=1.24.0
+Pillow>=10.0.0
+pydantic>=2.0.0
+requests>=2.31.0
+httpx>=0.27.0
+tqdm>=4.66.0
+rich>=13.7.0
+
+# LLM / VLM API clients
+openai>=1.50.0
+anthropic>=0.40.0
+
+# Overlapper service & icon retrieval
+fastapi>=0.111.0
+uvicorn>=0.30.0
+python-multipart>=0.0.9
+lmdb>=1.4.1
+faiss-cpu>=1.8.0
+
+# Local VLM serving & victim parsers (install matching CUDA build for vllm / faiss-gpu)
+vllm>=0.8.0
+qwen-vl-utils>=0.0.8
+ui-tars>=0.1.0

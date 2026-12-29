@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Icon Probe Studio</title>
+  <style>
+    :root {
+      --bg-0: #f5f8ff;
+      --bg-1: #ffffff;
+      --bg-2: #eef3fd;
+      --text-0: #182742;
+      --text-1: #3f5378;
+      --text-2: #6f809f;
+      --line: #d8e3f4;
+      --brand: #3f7cf4;
+      --brand-2: #57b8ff;
+      --ok: #1fa26a;
+      --warn: #df8a17;
+      --err: #d45252;
+      --shadow: 0 18px 40px rgba(30, 74, 145, 0.12);
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-0);
+      background:
+        radial-gradient(1200px 800px at 20% -20%, #b9d4ff66, transparent 60%),
+        radial-gradient(900px 640px at 95% -5%, #b8f0ff66, transparent 45%),
+        linear-gradient(150deg, #f8fbff, #eef4ff 58%, #f4f8ff);
+      padding: 28px 18px 40px;
+    }
+
+    .app {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero,
+    .panel {
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, #ffffffee, #f5f9ffea);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(5px);
+    }
+
+    .hero {
+      padding: 20px 22px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 2.5vw, 30px);
+      letter-spacing: 0.2px;
+      color: #1d3156;
+    }
+
+    .sub {
+      margin: 8px 0 0;
+      color: var(--text-1);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .status {
+      border: 1px solid #c7d8f2;
+      background: #f2f7ff;
+      color: var(--text-1);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .status.ok {
+      border-color: #a8dfc8;
+      color: #0f7b4d;
+      background: #ebfaf2;
+    }
+
+    .status.err {
+      border-color: #efc3c3;
+      color: #ad3030;
+      background: #fff1f1;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 1px solid #c8d9f2;
+      background: #f4f8ff;
+      color: var(--text-1);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .16s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: #9cbdf1;
+      color: #26457c;
+      transform: translateY(-1px);
+      background: #eef4ff;
+    }
+
+    .mode-btn.active {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #ffffff;
+      box-shadow: 0 10px 22px #5b93f044;
+    }
+
+    .input-area {
+      border: 1px solid #d5e1f1;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: #f8fbff;
+    }
+
+    .mode-pane {
+      display: none;
+      margin-bottom: 12px;
+    }
+
+    .mode-pane.active {
+      display: block;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid #c9d8ee;
+      background: #ffffff;
+      color: var(--text-0);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #76a2ea;
+      box-shadow: 0 0 0 3px #7ba9ef33;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    button.action {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+    }
+
+    .action.primary {
+      background: linear-gradient(135deg, #3f7cf4, #54b5ff);
+      color: #ffffff;
+      box-shadow: 0 10px 20px #5a95ee44;
+    }
+
+    .action.secondary {
+      background: #edf3ff;
+      color: #38507b;
+      border: 1px solid #c6d7f0;
+    }
+
+    button.action:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--text-2);
+      font-size: 12px;
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: 14px;
+      color: var(--text-1);
+      margin: 0;
+    }
+
+    .chip {
+      border: 1px solid #c8d8f0;
+      background: #f2f7ff;
+      color: #4a6087;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .result-body.empty {
+      border: 1px dashed #c8d8ef;
+      border-radius: var(--radius-lg);
+      color: var(--text-2);
+      padding: 28px 14px;
+      text-align: center;
+      background: #f8fbff;
+    }
+
+    .focus-card {
+      border: 1px solid #c3d5f0;
+      background: linear-gradient(160deg, #f8fbff, #eff5ff);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 12px;
+    }
+
+    .focus-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      border: 1px solid #d5e2f4;
+    }
+
+    .focus-main {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .focus-id {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f3459;
+      word-break: break-all;
+    }
+
+    .focus-line {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .icon-card {
+      border: 1px solid #d0deef;
+      background: #fbfdff;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 250px;
+    }
+
+    .img-wrap {
+      width: 100%;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 45% 18%, #f0f6ff, #eaf2ff);
+      border-bottom: 1px solid #d5e2f3;
+    }
+
+    .img-wrap img {
+      width: calc(100% - 16px);
+      height: calc(100% - 16px);
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1px solid #dde8f6;
+    }
+
+    .img-empty {
+      color: var(--text-2);
+      font-size: 12px;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-id {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2b3f65;
+      line-height: 1.3;
+      word-break: break-all;
+    }
+
+    .card-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tiny {
+      color: var(--text-2);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    details {
+      border-top: 1px dashed #d1deef;
+      padding-top: 8px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: #4a658f;
+      font-size: 12px;
+      user-select: none;
+    }
+
+    pre {
+      margin: 8px 0 0;
+      max-height: 180px;
+      overflow: auto;
+      padding: 8px;
+      border-radius: 8px;
+      background: #f5f9ff;
+      border: 1px solid #d7e3f2;
+      color: #4a6188;
+      font-size: 11px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .error {
+      border: 1px solid #f0c0c0;
+      background: #fff3f3;
+      color: #9d3636;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .loading {
+      color: #4f6690;
+      font-size: 13px;
+      padding: 16px 0;
+    }
+
+    @media (max-width: 900px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .focus-card {
+        grid-template-columns: 1fr;
+      }
+
+      .focus-card img {
+        width: min(220px, 100%);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .mode-switch {
+        grid-template-columns: 1fr;
+      }
+
+      .app {
+        gap: 12px;
+      }
+
+      .panel,
+      .hero {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div class="title-row">
+        <h1>Icon Probe Studio</h1>
+        <span id="healthBadge" class="status">Health checking...</span>
+      </div>
+      <p class="sub">
+        Query from FAISS + LMDB. Optional metadata is loaded from external JSONL.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="mode-switch" role="tablist" aria-label="Probe mode selector">
+        <button class="mode-btn active" data-mode="text">Text -> Icon</button>
+        <button class="mode-btn" data-mode="icon">Icon ID -> Icon</button>
+        <button class="mode-btn" data-mode="idx">FAISS Idx -> Icon</button>
+      </div>
+
+      <div class="input-area">
+        <div id="pane-text" class="mode-pane active">
+          <div class="field">
+            <label for="textQuery">Probe Text</label>
+            <textarea id="textQuery" placeholder="e.g. blue rounded settings gear icon"></textarea>
+          </div>
+        </div>
+
+        <div id="pane-icon" class="mode-pane">
+          <div class="field">
+            <label for="iconId">Icon ID</label>
+            <input id="iconId" placeholder="windows_022329_003_9ef83904a4" />
+          </div>
+        </div>
+
+        <div id="pane-idx" class="mode-pane">
+          <div class="field">
+            <label for="faissIdx">FAISS Index</label>
+            <input id="faissIdx" type="number" min="0" value="0" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="topk">TopK</label>
+            <input id="topk" type="number" min="1" max="50" value="10" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="runBtn" class="action primary">Run Probe</button>
+          <button id="clearBtn" class="action secondary">Clear Result</button>
+        </div>
+
+        <div class="hint">
+          Tip: press Ctrl/Cmd + Enter to run current mode.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="result-head">
+        <p id="resultTitle" class="result-title">Ready</p>
+        <span id="resultChip" class="chip">No query</span>
+      </div>
+      <div id="resultBody" class="result-body empty">Run a query to display candidates and metadata.</div>
+    </section>
+  </div>
+
+  <script>
+    const MODES = {
+      text: {
+        endpoints: ['/api/search/text', '/search/text'],
+        title: 'Text -> Icon',
+        buildPayload: () => ({
+          text: document.getElementById('textQuery').value.trim(),
+          topk: getTopK(),
+        }),
+      },
+      icon: {
+        endpoints: ['/api/lookup/icon', '/lookup/icon'],
+        title: 'Icon ID -> Icon',
+        buildPayload: () => ({
+          icon_id: document.getElementById('iconId').value.trim(),
+          topk: getTopK(),
+        }),
+      },
+      idx: {
+        endpoints: ['/api/lookup/idx', '/lookup/idx'],
+        title: 'FAISS Idx -> Icon',
+        buildPayload: () => ({
+          faiss_idx: Number(document.getElementById('faissIdx').value),
+          topk: getTopK(),
+        }),
+      },
+    };
+
+    let activeMode = 'text';
+
+    const resultBody = document.getElementById('resultBody');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultChip = document.getElementById('resultChip');
+
+    function getTopK() {
+      const val = Number(document.getElementById('topk').value || 10);
+      if (!Number.isFinite(val)) {
+        return 10;
+      }
+      return Math.max(1, Math.min(50, Math.floor(val)));
+    }
+
+    function setMode(mode) {
+      activeMode = mode;
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      document.querySelectorAll('.mode-pane').forEach((pane) => {
+        pane.classList.toggle('active', pane.id === `pane-${mode}`);
+      });
+      resultTitle.textContent = MODES[mode].title;
+      resultChip.textContent = 'Waiting';
+    }
+
+    function getPageBasePath() {
+      const path = window.location.pathname || '/';
+      if (path === '/') {
+        return '';
+      }
+      return path.endsWith('/') ? path.slice(0, -1) : path;
+    }
+
+    function normalizePath(path) {
+      if (!path) {
+        return '/';
+      }
+      return path.startsWith('/') ? path : `/${path}`;
+    }
+
+    function addSlashVariant(path, outSet) {
+      if (!path) {
+        return;
+      }
+      outSet.add(path);
+      if (path.endsWith('/')) {
+        outSet.add(path.slice(0, -1));
+      } else {
+        outSet.add(`${path}/`);
+      }
+    }
+
+    function buildEndpointCandidates(baseEndpoints) {
+      const base = getPageBasePath();
+      const out = new Set();
+      baseEndpoints.forEach((endpoint) => {
+        const path = normalizePath(endpoint);
+        addSlashVariant(path, out);
+        if (base) {
+          addSlashVariant(`${base}${path}`, out);
+        }
+      });
+      return Array.from(out).filter(Boolean);
+    }
+
+    async function parseError(resp) {
+      const text = await resp.text();
+      if (!text) {
+        return `Request failed (${resp.status})`;
+      }
+      try {
+        const obj = JSON.parse(text);
+        if (obj && obj.detail) {
+          return typeof obj.detail === 'string' ? obj.detail : JSON.stringify(obj.detail);
+        }
+      } catch (_) {
+        // keep raw text
+      }
+      return text;
+    }
+
+    function buildGetUrl(endpoint, payload) {
+      const url = new URL(endpoint, window.location.origin);
+      Object.entries(payload).forEach(([k, v]) => {
+        if (v !== undefined && v !== null) {
+          url.searchParams.set(k, String(v));
+        }
+      });
+      return url.toString();
+    }
+
+    function isMethodOrNotFound(status, message) {
+      if (status === 404 || status === 405) {
+        return true;
+      }
+      return /Not Found|Unsupported method|Method Not Allowed/i.test(message || '');
+    }
+
+    async function requestWithFallback(baseEndpoints, payload) {
+      const candidates = buildEndpointCandidates(baseEndpoints);
+      let lastError = 'Request failed';
+
+      for (const endpoint of candidates) {
+        const postResp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (postResp.ok) {
+          return postResp.json();
+        }
+
+        const postErr = await parseError(postResp);
+        lastError = `${postErr} (POST ${endpoint})`;
+
+        if (!isMethodOrNotFound(postResp.status, postErr)) {
+          throw new Error(lastError);
+        }
+
+        const getResp = await fetch(buildGetUrl(endpoint, payload), { method: 'GET' });
+        if (getResp.ok) {
+          return getResp.json();
+        }
+
+        const getErr = await parseError(getResp);
+        lastError = `${getErr} (GET ${endpoint})`;
+
+        if (!isMethodOrNotFound(getResp.status, getErr)) {
+          throw new Error(lastError);
+        }
+      }
+
+      throw new Error(lastError);
+    }
+
+    function createText(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) {
+        el.className = className;
+      }
+      el.textContent = text;
+      return el;
+    }
+
+    function createIconCard(item, options = {}) {
+      const { showRank = true } = options;
+      const card = document.createElement('article');
+      card.className = 'icon-card';
+
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'img-wrap';
+      if (item.image_b64) {
+        const img = document.createElement('img');
+        img.src = item.image_b64;
+        img.alt = item.icon_id || 'icon';
+        img.loading = 'lazy';
+        imgWrap.appendChild(img);
+      } else {
+        imgWrap.appendChild(createText('span', 'img-empty', 'No image in LMDB'));
+      }
+      card.appendChild(imgWrap);
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+      body.appendChild(createText('div', 'card-id', item.icon_id || 'unknown'));
+
+      const lineA = document.createElement('div');
+      lineA.className = 'card-line';
+      if (showRank) {
+        lineA.appendChild(createText('span', 'chip', `rank ${item.rank ?? '-'}`));
+      } else {
+        lineA.appendChild(createText('span', 'chip', 'focus'));
+      }
+      const scoreVal = Number.isFinite(Number(item.score)) ? Number(item.score).toFixed(6) : '-';
+      lineA.appendChild(createText('span', 'chip', `score ${scoreVal}`));
+      body.appendChild(lineA);
+
+      body.appendChild(createText('div', 'tiny', `faiss_idx: ${item.faiss_idx}`));
+
+      const details = document.createElement('details');
+      const summary = createText('summary', '', 'Metadata');
+      const pre = createText('pre', '', JSON.stringify(item.meta || {}, null, 2));
+      details.appendChild(summary);
+      details.appendChild(pre);
+      body.appendChild(details);
+
+      card.appendChild(body);
+      return card;
+    }
+
+    function renderTextResult(payload, data) {
+      const results = Array.isArray(data.results) ? data.results : [];
+      resultChip.textContent = `${results.length} result(s)`;
+      resultBody.innerHTML = '';
+      resultBody.classList.remove('empty');
+
+      if (results.length === 0) {
+        resultBody.classList.add('empty');
+        resultBody.textContent = 'No matched icon found.';
+        return;
+      }
+
+      const caption = createText('p', 'result-title', `Query text: ${payload.text}`);
+      resultBody.appendChild(caption);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      results.forEach((item) => {
+        grid.appendChild(createIconCard(item, { showRank: true }));
+      });
+      resultBody.appendChild(grid);
+    }
+
+    function renderLookupResult(data) {
+      const neighbors = Array.isArray(data.neighbors) ? data.neighbors : [];
+      resultChip.textContent = `${neighbors.length} neighbor(s)`;
+      resultBody.innerHTML = '';
+      resultBody.classList.remove('empty');
+
+      const focus = document.createElement('section');
+      focus.className = 'focus-card';
+
+      if (data.image_b64) {
+        const img = document.createElement('img');
+        img.src = data.image_b64;
+        img.alt = data.icon_id || 'icon';
+        focus.appendChild(img);
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'img-wrap';
+        placeholder.style.height = '130px';
+        placeholder.appendChild(createText('span', 'img-empty', 'No image in LMDB'));
+        focus.appendChild(placeholder);
+      }
+
+      const main = document.createElement('div');
+      main.className = 'focus-main';
+      main.appendChild(createText('div', 'focus-id', data.icon_id || 'unknown'));
+
+      const line = document.createElement('div');
+      line.className = 'focus-line';
+      line.appendChild(createText('span', 'chip', `faiss_idx ${data.faiss_idx}`));
+      line.appendChild(createText('span', 'chip', `neighbors ${neighbors.length}`));
+      main.appendChild(line);
+
+      const metaDetails = document.createElement('details');
+      metaDetails.open = true;
+      metaDetails.appendChild(createText('summary', '', 'Metadata'));
+      metaDetails.appendChild(createText('pre', '', JSON.stringify(data.meta || {}, null, 2)));
+      main.appendChild(metaDetails);
+
+      focus.appendChild(main);
+      resultBody.appendChild(focus);
+
+      const title = createText('p', 'result-title', 'Nearest neighbors');
+      resultBody.appendChild(title);
+
+      if (!neighbors.length) {
+        resultBody.appendChild(createText('div', 'result-body empty', 'No neighbors found.'));
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      neighbors.forEach((item) => {
+        grid.appendChild(createIconCard(item, { showRank: true }));
+      });
+      resultBody.appendChild(grid);
+    }
+
+    function showLoading() {
+      resultBody.classList.remove('empty');
+      resultBody.innerHTML = '<div class="loading">Loading...</div>';
+      resultChip.textContent = 'Running';
+    }
+
+    function showError(message) {
+      resultBody.classList.remove('empty');
+      resultBody.innerHTML = '';
+      const box = createText('div', 'error', message);
+      resultBody.appendChild(box);
+      resultChip.textContent = 'Error';
+    }
+
+    function validatePayload(mode, payload) {
+      if (mode === 'text' && !payload.text) {
+        throw new Error('Please input probe text.');
+      }
+      if (mode === 'icon' && !payload.icon_id) {
+        throw new Error('Please input icon_id.');
+      }
+      if (mode === 'idx') {
+        if (!Number.isInteger(payload.faiss_idx) || payload.faiss_idx < 0) {
+          throw new Error('faiss_idx must be an integer >= 0.');
+        }
+      }
+    }
+
+    async function runProbe() {
+      const modeDef = MODES[activeMode];
+      const payload = modeDef.buildPayload();
+
+      try {
+        validatePayload(activeMode, payload);
+      } catch (err) {
+        showError(err.message || 'Invalid input');
+        return;
+      }
+
+      showLoading();
+
+      try {
+        const data = await requestWithFallback(modeDef.endpoints, payload);
+        if (activeMode === 'text') {
+          renderTextResult(payload, data);
+        } else {
+          renderLookupResult(data);
+        }
+      } catch (err) {
+        showError(err.message || 'Request failed');
+      }
+    }
+
+    function clearResult() {
+      resultTitle.textContent = MODES[activeMode].title;
+      resultChip.textContent = 'Cleared';
+      resultBody.className = 'result-body empty';
+      resultBody.textContent = 'Result cleared. Run a query to display candidates and metadata.';
+    }
+
+    async function checkHealth() {
+      const badge = document.getElementById('healthBadge');
+      const candidates = buildEndpointCandidates(['/health']);
+      for (const endpoint of candidates) {
+        try {
+          const resp = await fetch(endpoint, { method: 'GET' });
+          if (!resp.ok) {
+            continue;
+          }
+          const data = await resp.json();
+          badge.classList.add('ok');
+          badge.classList.remove('err');
+          badge.textContent = `Healthy | items ${data.items}`;
+          return;
+        } catch (_) {
+          // try next candidate
+        }
+      }
+      badge.classList.add('err');
+      badge.classList.remove('ok');
+      badge.textContent = 'Health unavailable';
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setMode(btn.dataset.mode);
+        clearResult();
+      });
+    });
+
+    document.getElementById('runBtn').addEventListener('click', runProbe);
+    document.getElementById('clearBtn').addEventListener('click', clearResult);
+
+    document.addEventListener('keydown', (event) => {
+      const isEnter = event.key === 'Enter';
+      const withCmd = event.ctrlKey || event.metaKey;
+      if (isEnter && withCmd) {
+        runProbe();
+      }
+    });
+
+    setMode('text');
+    clearResult();
+    checkHealth();
+  </script>
+</body>
+</html>
