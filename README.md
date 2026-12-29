@@ -4,7 +4,7 @@
 
 Wenkui Yang, Chao Jin, Haisu Zhu, Weilin Luo, Derek Yuen, Kun Shao, Junxian Duan, Huaibo Huang, Jie Cao, Ran He
 
-[![ECCV 2026](https://img.shields.io/badge/ECCV%202026-Paper-2563eb)](https://arxiv.org/abs/2604.07831)
+[![ECCV 2026](https://img.shields.io/badge/ECCV%202026-Paper-2563eb)](https://link.springer.com/chapter/10.1007/978-3-032-37281-9_7)
 [![Paper](https://img.shields.io/badge/arXiv-2604.07831-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2604.07831)
 [![Icon Pool](https://img.shields.io/badge/Icon%20Pool-Release%20v1.0.0-7c3aed?logo=github&logoColor=white)](https://github.com/HashTAG00002/UI-Injection/releases/tag/v1.0.0)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)](requirements.txt)
